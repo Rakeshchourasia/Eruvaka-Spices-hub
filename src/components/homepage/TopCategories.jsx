@@ -1,0 +1,213 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Star, ArrowRight } from 'lucide-react';
+
+import catNew from '../../assets/cat-new.png';
+import catSpices from '../../assets/cat-spices.png';
+import catPickles from '../../assets/cat-pickles.png';
+import catSweets from '../../assets/cat-sweets.png';
+import catMixes from '../../assets/cat-mixes.png';
+
+import prodChilli from '../../assets/prod-chilli.png';
+import prodChicken from '../../assets/prod-chicken.png';
+import prodKaju from '../../assets/prod-kaju.png';
+import prodGhee from '../../assets/prod-ghee.png';
+import spoonSpices from '../../assets/spoon-spices.png';
+
+const TopCategories = () => {
+  const [activeCategory, setActiveCategory] = useState(3);
+
+  const categories = [
+    { id: 1, name: 'New Arrivals',  img: catNew,    circleBg: '#FFEBEE' },
+    { id: 2, name: 'Spices',        img: catSpices,  circleBg: '#E8F5E9' },
+    { id: 3, name: 'Pickles',       img: catPickles, circleBg: 'rgba(255,255,255,0.15)' },
+    { id: 4, name: 'Sweets',        img: catSweets,  circleBg: '#FFF8E1' },
+    { id: 5, name: 'Instant Mixes', img: catMixes,   circleBg: '#FCE4EC' },
+  ];
+
+  const bestSellers = [
+    { id: 1, category: 'Spices',  name: 'Guntur Chilli Powder', originalPrice: '399.00', price: '299.00', rating: 4, img: prodChilli },
+    { id: 2, category: 'Pickles', name: 'Chicken Pickle',        originalPrice: '399.00', price: '299.00', rating: 4, img: prodChicken },
+    { id: 3, category: 'Sweets',  name: 'Kaju Katlee',           originalPrice: '399.00', price: '299.00', rating: 4, img: prodKaju },
+    { id: 4, category: 'Dairy',   name: 'Pure Ghee',             originalPrice: '399.00', price: '299.00', rating: 4, img: prodGhee },
+  ];
+
+  return (
+    <section
+      style={{
+        position: 'relative',
+        width: '100%',
+        background: '#F8F9FA',
+        padding: '64px 0',
+        fontFamily: 'sans-serif',
+        overflow: 'hidden',
+        userSelect: 'none',
+      }}
+    >
+      {/* ── Watermark Background Typography ── */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0, left: 0,
+          width: '100%', height: '100%',
+          pointerEvents: 'none',
+          overflow: 'hidden',
+          zIndex: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <span style={{ fontSize: 'clamp(5rem, 12vw, 13rem)', fontWeight: 900, color: 'rgba(200,200,200,0.35)', letterSpacing: '-2px', lineHeight: 1, whiteSpace: 'nowrap', marginTop: '-16px', marginLeft: '12px' }}>
+          THE TASTE OF TRUE
+        </span>
+        <span style={{ fontSize: 'clamp(5rem, 12vw, 13rem)', fontWeight: 900, color: 'rgba(200,200,200,0.35)', letterSpacing: '-2px', lineHeight: 1, whiteSpace: 'nowrap', textAlign: 'right', marginBottom: '-16px', marginRight: '12px' }}>
+          BEST SELLERS
+        </span>
+      </div>
+
+      {/* ── Main Content ── */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 32px', position: 'relative', zIndex: 10 }}>
+
+        {/* ════════════ TOP CATEGORIES ════════════ */}
+        <div style={{ marginBottom: '72px' }}>
+
+          {/* Header row */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <h2 style={{ fontSize: '2.1rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.5px', margin: 0 }}>
+              <span style={{ color: '#C42026' }}>TOP</span>{' '}
+              <span style={{ color: '#2D7A42' }}>CATEGORIES</span>
+            </h2>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button className="chevron-btn-outline"><ChevronLeft size={20} strokeWidth={2.5} /></button>
+              <button className="chevron-btn-filled"><ChevronRight size={20} strokeWidth={2.5} /></button>
+            </div>
+          </div>
+
+          {/* Blue separator */}
+          <div style={{ width: '100%', height: '4px', background: '#007AFF', marginBottom: '28px' }} />
+
+          {/* Category cards */}
+          <div style={{ display: 'flex', gap: '20px', overflowX: 'auto', paddingBottom: '16px', paddingTop: '8px', scrollbarWidth: 'none' }}>
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat.id;
+              return (
+                <div
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`cat-card ${isActive ? 'active-cat' : ''}`}
+                >
+                  <h3 style={{ fontWeight: 800, fontSize: '1rem', lineHeight: 1.3, margin: 0 }}>{cat.name}</h3>
+                  <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'flex-end', flexGrow: 1, marginTop: '8px' }}>
+                    <div style={{ position: 'absolute', bottom: '-4px', width: '120px', height: '120px', borderRadius: '50%', background: isActive ? 'rgba(255,255,255,0.15)' : cat.circleBg }} />
+                    <img src={cat.img} alt={cat.name} style={{ position: 'relative', zIndex: 1, width: '120px', height: '120px', objectFit: 'contain', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))' }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ════════════ BEST SELLERS ════════════ */}
+        {/* This layout uses a relative container with an absolutely-positioned green left panel */}
+        <div style={{ position: 'relative', minHeight: '520px' }}>
+
+          {/* Green left panel — absolutely positioned, sits behind the right content */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '31%',
+              height: '100%',
+              background: '#2D7A42',
+              borderRadius: '0 28px 28px 0',
+              boxShadow: '4px 0 24px rgba(45,122,66,0.18)',
+              overflow: 'hidden',
+              zIndex: 0,
+            }}
+          >
+            {/* Vertical watermark text */}
+            <div style={{ position: 'absolute', left: '18px', top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+              <span style={{ fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', fontWeight: 900, color: 'rgba(255,255,255,0.1)', letterSpacing: '12px', textTransform: 'uppercase', writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+                CATEGORIES
+              </span>
+            </div>
+
+            {/* Wooden spoon image */}
+            <div style={{ position: 'absolute', bottom: '-20px', left: '-30px', width: '145%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+              <img src={spoonSpices} alt="Wooden spoon with spices" style={{ width: '100%', height: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.3))' }} />
+            </div>
+          </div>
+
+          {/* Right content — positioned to start after the green panel */}
+          <div style={{ position: 'relative', zIndex: 10, paddingLeft: '32%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '520px' }}>
+
+            {/* Section header */}
+            <div style={{ paddingLeft: '28px', marginBottom: '24px', paddingTop: '16px' }}>
+              <h2 style={{ fontSize: '2.1rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.5px', margin: 0 }}>
+                <span style={{ color: '#2D7A42' }}>BEST</span>{' '}
+                <span style={{ color: '#C42026' }}>SELLERS</span>
+              </h2>
+            </div>
+
+            {/* Product cards grid */}
+            <div className="row row-cols-2 row-cols-lg-4 g-3 ps-lg-3 mx-0">
+              {bestSellers.map((product) => (
+                <div key={product.id} className="col px-2">
+                  <div className="best-seller-card">
+                    {/* Product image */}
+                    <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', overflow: 'hidden' }}>
+                      <img src={product.img} alt={product.name} className="best-seller-img" />
+                    </div>
+
+                    {/* Product info */}
+                    <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
+                      <div>
+                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                          {product.category}
+                        </span>
+                        <h4 style={{ fontWeight: 800, fontSize: '0.9rem', color: '#1a1a1a', margin: '0 0 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {product.name}
+                        </h4>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: 700, color: '#bbb', textDecoration: 'line-through' }}>{product.originalPrice}</span>
+                          <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#C42026' }}>Rs.{product.price}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '3px', marginBottom: '12px' }}>
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} size={14} style={{ fill: i < product.rating ? '#FFB800' : '#e0e0e0', color: i < product.rating ? '#FFB800' : '#e0e0e0' }} />
+                          ))}
+                        </div>
+                      </div>
+                      <a href={`/product/${product.id}`}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '13px', color: '#2D7A42', textDecoration: 'none', transition: 'transform 0.2s' }}
+                        onMouseEnter={e => e.currentTarget.style.transform = 'translateX(4px)'}
+                        onMouseLeave={e => e.currentTarget.style.transform = 'translateX(0)'}>
+                        Shop Now <ArrowRight size={15} strokeWidth={2.5} />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* All Products button */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '36px' }}>
+              <button
+                style={{ background: '#2D7A42', color: '#fff', fontWeight: 800, fontSize: '14px', padding: '14px 42px', borderRadius: '999px', border: 'none', cursor: 'pointer', boxShadow: '0 4px 16px rgba(45,122,66,0.28)', transition: 'background 0.2s, box-shadow 0.2s' }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#1e5c30'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(45,122,66,0.4)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#2D7A42'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(45,122,66,0.28)'; }}
+              >
+                All Products
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  );
+};
+
+export default TopCategories;
