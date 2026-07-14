@@ -9,6 +9,7 @@ import Contact from './pages/Contact';
 import Register from '../src/components/auth/Register';
 import Login from '../src/components/auth/Login';
 import ProductDetails from './pages/ProductDetails';
+import Cart from './pages/Cart';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -26,6 +27,7 @@ const AppRoutes = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/products/:id" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
       </Route>
     </Routes>
   );
