@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import plateSpicesImg from '../../assets/plate-spices.png';
 import bottomSpoonsImg from '../../assets/bottom-spoons.png';
@@ -6,6 +7,7 @@ import pickleJarsImg from '../../assets/pickle-jars.png';
 import sweetsPlatterImg from '../../assets/sweets-platter.png';
 
 const SuperDeals = () => {
+  const navigate = useNavigate();
   return (
     <section
       style={{
@@ -118,6 +120,7 @@ const SuperDeals = () => {
 
                 {/* Button */}
                 <button
+                  onClick={() => navigate('/products')}
                   style={{
                     background: '#2D7A42',
                     color: '#fff',

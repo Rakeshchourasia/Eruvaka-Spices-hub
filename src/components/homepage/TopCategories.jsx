@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Star, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useProducts } from '../../hooks/useProducts';
+import { getImageUrl } from '../../utils/getImageUrl';
 
 import catNew from '../../assets/cat-new.png';
 import catSpices from '../../assets/cat-spices.png';
@@ -24,12 +27,17 @@ const TopCategories = () => {
     { id: 5, name: 'Instant Mixes', img: catMixes,   circleBg: '#FCE4EC' },
   ];
 
-  const bestSellers = [
-    { id: 1, category: 'Spices',  name: 'Guntur Chilli Powder', originalPrice: '399.00', price: '299.00', rating: 4, img: prodChilli },
-    { id: 2, category: 'Pickles', name: 'Chicken Pickle',        originalPrice: '399.00', price: '299.00', rating: 4, img: prodChicken },
-    { id: 3, category: 'Sweets',  name: 'Kaju Katlee',           originalPrice: '399.00', price: '299.00', rating: 4, img: prodKaju },
-    { id: 4, category: 'Dairy',   name: 'Pure Ghee',             originalPrice: '399.00', price: '299.00', rating: 4, img: prodGhee },
-  ];
+  const { products, fetchProducts } = useProducts();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (products.length === 0) {
+      fetchProducts();
+    }
+  }, [fetchProducts, products.length]);
+
+  // Using the first 4 products as best sellers for now
+  const dbBestSellers = products.slice(0, 4);
 
   return (
     <section
@@ -152,48 +160,61 @@ const TopCategories = () => {
 
             {/* Product cards grid */}
             <div className="row row-cols-2 row-cols-lg-4 g-3 ps-lg-3 mx-0">
-              {bestSellers.map((product) => (
-                <div key={product.id} className="col px-2">
-                  <div className="best-seller-card">
-                    {/* Product image */}
-                    <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', overflow: 'hidden' }}>
-                      <img src={product.img} alt={product.name} className="best-seller-img" />
-                    </div>
+              {dbBestSellers.map((product) => {
+                const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
+                const imageSrc = product.images && product.images.length > 0
+                  ? getImageUrl(product.images[0])
+                  : 'https://via.placeholder.com/200';
 
-                    {/* Product info */}
-                    <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
-                      <div>
-                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
-                          {product.category}
-                        </span>
-                        <h4 style={{ fontWeight: 800, fontSize: '0.9rem', color: '#1a1a1a', margin: '0 0 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {product.name}
-                        </h4>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
-                          <span style={{ fontSize: '11px', fontWeight: 700, color: '#bbb', textDecoration: 'line-through' }}>{product.originalPrice}</span>
-                          <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#C42026' }}>Rs.{product.price}</span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '3px', marginBottom: '12px' }}>
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} size={14} style={{ fill: i < product.rating ? '#FFB800' : '#e0e0e0', color: i < product.rating ? '#FFB800' : '#e0e0e0' }} />
-                          ))}
-                        </div>
+                return (
+                  <div key={product._id} className="col px-2">
+                    <div className="best-seller-card">
+                      {/* Product image */}
+                      <div style={{ width: '100%', height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', overflow: 'hidden' }}>
+                        <img src={imageSrc} alt={product.name} className="best-seller-img" onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/200'; }} />
                       </div>
-                      <a href={`/product/${product.id}`}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '13px', color: '#2D7A42', textDecoration: 'none', transition: 'transform 0.2s' }}
-                        onMouseEnter={e => e.currentTarget.style.transform = 'translateX(4px)'}
-                        onMouseLeave={e => e.currentTarget.style.transform = 'translateX(0)'}>
-                        Shop Now <ArrowRight size={15} strokeWidth={2.5} />
-                      </a>
+
+                      {/* Product info */}
+                      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
+                        <div>
+                          <span style={{ fontSize: '11px', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'block', marginBottom: '4px' }}>
+                            {product.category}
+                          </span>
+                          <h4 style={{ fontWeight: 800, fontSize: '0.9rem', color: '#1a1a1a', margin: '0 0 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {product.name}
+                          </h4>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                            {product.oldPrice && product.oldPrice > displayPrice && (
+                              <span style={{ fontSize: '11px', fontWeight: 700, color: '#bbb', textDecoration: 'line-through' }}>Rs.{product.oldPrice.toFixed(2)}</span>
+                            )}
+                            <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#C42026' }}>Rs.{displayPrice.toFixed(2)}</span>
+                          </div>
+                          <div style={{ display: 'flex', gap: '3px', marginBottom: '12px' }}>
+                            {[...Array(5)].map((_, i) => {
+                              const rating = product.rating || 4.5;
+                              return (
+                                <Star key={i} size={14} style={{ fill: i < Math.floor(rating) ? '#FFB800' : '#e0e0e0', color: i < Math.floor(rating) ? '#FFB800' : '#e0e0e0' }} />
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <button 
+                          onClick={() => navigate(`/products/${product._id}`)}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '13px', color: '#2D7A42', textDecoration: 'none', transition: 'transform 0.2s', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                          onMouseEnter={e => e.currentTarget.style.transform = 'translateX(4px)'}
+                          onMouseLeave={e => e.currentTarget.style.transform = 'translateX(0)'}>
+                          Shop Now <ArrowRight size={15} strokeWidth={2.5} />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* All Products button */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '36px' }}>
               <button
+                onClick={() => navigate('/products')}
                 style={{ background: '#2D7A42', color: '#fff', fontWeight: 800, fontSize: '14px', padding: '14px 42px', borderRadius: '999px', border: 'none', cursor: 'pointer', boxShadow: '0 4px 16px rgba(45,122,66,0.28)', transition: 'background 0.2s, box-shadow 0.2s' }}
                 onMouseEnter={e => { e.currentTarget.style.background = '#1e5c30'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(45,122,66,0.4)'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = '#2D7A42'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(45,122,66,0.28)'; }}

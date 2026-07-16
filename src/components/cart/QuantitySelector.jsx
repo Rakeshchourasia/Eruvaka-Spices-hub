@@ -1,62 +1,45 @@
 import React from "react";
+import { Minus, Plus } from "lucide-react";
+import { useCart } from "../../hooks/useCart";
 
-const QuantitySelector = ({
-  quantity,
-  increase,
-  decrease,
-}) => {
+const QuantitySelector = ({ productId, quantity }) => {
+  const { updateQuantity } = useCart();
+
+  const decrease = () => {
+    if (quantity > 1) {
+      updateQuantity(productId, quantity - 1);
+    }
+  };
+
+  const increase = () => {
+    updateQuantity(productId, quantity + 1);
+  };
+
   return (
-    <div
-      className="d-inline-flex align-items-center border rounded-3 overflow-hidden"
-      style={{
-        width: "130px",
-        height: "42px",
-        borderColor: "#d6d6d6",
-      }}
+    <div 
+      className="d-inline-flex align-items-center bg-white rounded shadow-sm" 
+      style={{ border: "1px solid #e9ecef", height: "36px" }}
     >
-      {/* Minus */}
-
-      <button
-        className="btn border-0 rounded-0 h-100 d-flex align-items-center justify-content-center"
-        onClick={decrease}
-        style={{
-          width: "40px",
-          background: "#f8f9fa",
-          fontSize: "20px",
-          fontWeight: "600",
-          color: "#2D7A42",
-        }}
+      <button 
+        onClick={decrease} 
+        className="btn border-0 d-flex align-items-center justify-content-center px-2 text-muted hover-success"
+        disabled={quantity <= 1}
       >
-        -
+        <Minus size={14} />
       </button>
-
-      {/* Quantity */}
-
-      <div
-        className="d-flex align-items-center justify-content-center fw-bold"
-        style={{
-          width: "50px",
-          fontSize: "16px",
-          background: "#fff",
-        }}
+      
+      <span 
+        className="fw-bold text-center px-2" 
+        style={{ width: "30px", fontSize: "0.9rem" }}
       >
         {quantity}
-      </div>
-
-      {/* Plus */}
-
-      <button
-        className="btn border-0 rounded-0 h-100 d-flex align-items-center justify-content-center"
-        onClick={increase}
-        style={{
-          width: "40px",
-          background: "#2D7A42",
-          color: "#fff",
-          fontSize: "20px",
-          fontWeight: "600",
-        }}
+      </span>
+      
+      <button 
+        onClick={increase} 
+        className="btn border-0 d-flex align-items-center justify-content-center px-2 text-success"
       >
-        +
+        <Plus size={14} />
       </button>
     </div>
   );

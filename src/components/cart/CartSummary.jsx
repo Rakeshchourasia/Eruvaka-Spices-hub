@@ -1,122 +1,53 @@
-import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import CouponBox from "./CouponBox";
+import { useCart } from "../../hooks/useCart";
 
-const CartSummary = ({
-  subtotal,
-  shipping,
-  gst,
-  discount,
-  total,
-}) => {
-
-  const [couponDiscount, setCouponDiscount] = useState(0);
-
-  const handleCoupon = (code) => {
-
-    if (code.toUpperCase() === "SAVE10") {
-      setCouponDiscount(10);
-    } else if (code.toUpperCase() === "WELCOME20") {
-      setCouponDiscount(20);
-    } else {
-      alert("Invalid Coupon");
-      setCouponDiscount(0);
-    }
-  };
-
-  const finalTotal = total - couponDiscount;
+const CartSummary = () => {
+  const { subtotal, gst, shipping, total, itemCount } = useCart();
+  const navigate = useNavigate();
 
   return (
-    <div
-      className="bg-white rounded-4 shadow-sm p-4 sticky-top"
-      style={{ top: "100px" }}
-    >
-
-      <h4
-        className="fw-bold mb-4"
-        style={{ color: "#2D7A42" }}
-      >
-        Order Summary
-      </h4>
-
-      <CouponBox
-        onApplyCoupon={handleCoupon}
-      />
-
-      <hr />
-
-      <div className="d-flex justify-content-between mb-3">
-        <span>Subtotal</span>
-        <strong>₹{subtotal.toFixed(2)}</strong>
-      </div>
-
-      <div className="d-flex justify-content-between mb-3">
-        <span>GST (5%)</span>
-        <strong>₹{gst.toFixed(2)}</strong>
-      </div>
-
-      <div className="d-flex justify-content-between mb-3">
-        <span>Shipping</span>
-
-        {shipping === 0 ? (
-          <span className="text-success fw-bold">
-            FREE
-          </span>
-        ) : (
-          <strong>₹{shipping}</strong>
-        )}
-      </div>
-
-      <div className="d-flex justify-content-between mb-3">
-        <span>Discount</span>
-
-        <span className="text-danger fw-bold">
-          - ₹{discount.toFixed(2)}
-        </span>
-      </div>
-
-      {couponDiscount > 0 && (
+    <div className="card shadow-sm border-0 rounded-4">
+      <div className="card-body p-4">
+        <h5 className="fw-bold mb-4 pb-3 border-bottom">Order Summary</h5>
+        
         <div className="d-flex justify-content-between mb-3">
-          <span>Coupon</span>
-
-          <span className="text-success fw-bold">
-            - ₹{couponDiscount}
+          <span className="text-muted">Items ({itemCount})</span>
+          <span className="fw-semibold">Rs.{subtotal.toFixed(2)}</span>
+        </div>
+        
+        <div className="d-flex justify-content-between mb-3">
+          <span className="text-muted">GST (18%)</span>
+          <span className="fw-semibold">Rs.{gst.toFixed(2)}</span>
+        </div>
+        
+        <div className="d-flex justify-content-between mb-4 pb-4 border-bottom">
+          <span className="text-muted">Shipping</span>
+          {shipping === 0 ? (
+            <span className="text-success fw-semibold">Free</span>
+          ) : (
+            <span className="fw-semibold">Rs.{shipping.toFixed(2)}</span>
+          )}
+        </div>
+        
+        <div className="d-flex justify-content-between mb-4">
+          <span className="fw-bold fs-5">Total</span>
+          <span className="fw-bold fs-5" style={{ color: "#c1121f" }}>
+            Rs.{total.toFixed(2)}
           </span>
         </div>
-      )}
-
-      <hr />
-
-      <div className="d-flex justify-content-between mb-4">
-
-        <h5 className="fw-bold">
-          Total
-        </h5>
-
-        <h4
-          className="fw-bold"
-          style={{ color: "#C42026" }}
+        
+        <CouponBox />
+        
+        <button 
+          className="btn w-100 py-3 mt-4 fw-bold text-white shadow-sm"
+          style={{ backgroundColor: "#2b7a3b", borderRadius: "8px" }}
+          onClick={() => navigate('/checkout')}
         >
-          ₹{finalTotal.toFixed(2)}
-        </h4>
-
+          Proceed to Checkout
+        </button>
       </div>
-
-      <button
-        className="btn text-white w-100 d-flex justify-content-center align-items-center gap-2"
-        style={{
-          background: "#2D7A42",
-          height: "52px",
-          borderRadius: "10px",
-          fontWeight: "600",
-        }}
-      >
-        Proceed to Checkout
-
-        <ArrowRight size={18} />
-
-      </button>
-
     </div>
   );
 };

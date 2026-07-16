@@ -1,156 +1,72 @@
-import React, { useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
 import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
+import EmptyCart from "./EmptyCart";
+import { useCart } from "../../hooks/useCart";
 
 const CartContainer = () => {
-  // Dummy Data
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "Desi Chilli Powder",
-      category: "Organic",
-      weight: "500 gm",
-      price: 259,
-      quantity: 1,
-      image: "https://picsum.photos/100?1",
-    },
-    {
-      id: 2,
-      name: "Desi Ghee Powder",
-      category: "Organic",
-      weight: "1 Kg",
-      price: 259,
-      quantity: 1,
-      image: "https://picsum.photos/100?2",
-    },
-    {
-      id: 3,
-      name: "Desi Chilli Powder",
-      category: "Organic",
-      weight: "500 gm",
-      price: 259,
-      quantity: 1,
-      image: "https://picsum.photos/100?3",
-    },
-  ]);
+  const { cartItems, clearCart } = useCart();
 
-  // Increase Quantity
-  const increaseQty = (id) => {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      )
+  if (cartItems.length === 0) {
+    return (
+      <div className="container py-5">
+        <EmptyCart />
+      </div>
     );
-  };
-
-  // Decrease Quantity
-  const decreaseQty = (id) => {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id && item.quantity > 1
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-    );
-  };
-
-  // Delete Item
-  const removeItem = (id) => {
-    setCartItems((items) =>
-      items.filter((item) => item.id !== id)
-    );
-  };
-
-  // Calculations
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.price * item.quantity,
-    0
-  );
-
-  const shipping = subtotal > 1000 ? 0 : 50;
-
-  const gst = subtotal * 0.05;
-
-  const discount = subtotal > 1000 ? 100 : 0;
-
-  const total = subtotal + gst + shipping - discount;
+  }
 
   return (
     <div className="container py-5">
-
-      {/* Heading */}
-
-      <div className="mb-4">
-
-        <h2
-          className="fw-bold text-uppercase"
-          style={{ color: "#2D7A42" }}
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 className="fw-bold mb-0">Your Cart</h2>
+        <button 
+          className="btn btn-outline-danger btn-sm"
+          onClick={clearCart}
         >
-          Shopping Cart
-        </h2>
-
-        <p className="text-muted">
-          {cartItems.length} Items
-        </p>
-
+          Clear Cart
+        </button>
       </div>
-
-      {/* Layout */}
 
       <div className="row g-4">
-
-        {/* Left */}
-
         <div className="col-lg-8">
-
-          <div className="bg-white rounded-4 shadow-sm p-4">
-
-            {cartItems.length === 0 ? (
-
-              <div className="text-center py-5">
-
-                <h4>Your Cart is Empty</h4>
-
+          <div className="card shadow-sm border-0 rounded-4 mb-4">
+            <div className="card-body p-0">
+              <div className="table-responsive">
+                <table className="table mb-0 align-middle">
+                  <thead className="bg-light">
+                    <tr>
+                      <th className="px-4 py-3 text-muted fw-semibold border-bottom-0 rounded-start">Product</th>
+                      <th className="py-3 text-muted fw-semibold border-bottom-0">Price</th>
+                      <th className="py-3 text-muted fw-semibold border-bottom-0">Quantity</th>
+                      <th className="py-3 text-muted fw-semibold border-bottom-0">Subtotal</th>
+                      <th className="px-4 py-3 border-bottom-0 rounded-end"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cartItems.map((item) => (
+                      <CartItem 
+                        key={item.product._id} 
+                        item={item} 
+                      />
+                    ))}
+                  </tbody>
+                </table>
               </div>
-
-            ) : (
-
-              cartItems.map((item) => (
-
-                <CartItem
-                  key={item.id}
-                  item={item}
-                  onIncrease={increaseQty}
-                  onDecrease={decreaseQty}
-                  onDelete={removeItem}
-                />
-
-              ))
-
-            )}
-
+            </div>
           </div>
-
+          
+          <div className="d-flex justify-content-between">
+            <Link to="/products" className="btn btn-outline-secondary px-4 py-2 fw-semibold rounded-3 d-inline-flex align-items-center gap-2">
+              <i className="bi bi-arrow-left"></i> Continue Shopping
+            </Link>
+          </div>
         </div>
-
-        {/* Right */}
-
+        
         <div className="col-lg-4">
-
-          <CartSummary
-            subtotal={subtotal}
-            shipping={shipping}
-            gst={gst}
-            discount={discount}
-            total={total}
-          />
-
+          <CartSummary />
         </div>
-
       </div>
-
     </div>
   );
 };

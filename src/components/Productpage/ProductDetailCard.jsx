@@ -1,34 +1,55 @@
-import React from "react";
-import { useParams } from "react-router-dom";
-
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useProducts } from "../../hooks/useProducts";
 import ProductGallery from "./ProductGallery";
 import ProductInfo from "./ProductInfo";
 
 const ProductDetailCard = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
+    const { getProductById } = useProducts();
+    const [product, setProduct] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchProduct = async () => {
+            setLoading(true);
+            const data = await getProductById(id);
+            if (data) {
+                setProduct(data);
+            } else {
+                navigate('/products'); // Redirect or show 404
+            }
+            setLoading(false);
+        };
+        fetchProduct();
+    }, [id, getProductById, navigate]);
+
+    if (loading) {
+        return (
+            <div className="container py-5 text-center">
+                <div className="spinner-border text-success" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        );
+    }
+
+    if (!product) return null;
 
     return (
         <div className="container py-5">
-            {/* Added a wrapper div with a white background, soft shadow, 
-              rounded corners, and padding to create a distinct "card" look.
-            */}
             <div 
                 className="bg-white rounded-4 shadow-sm p-4 p-lg-5" 
                 style={{ border: "1px solid #f1f1f1" }}
             >
-                {/* Added g-5 for better spacing between the left and right columns */}
                 <div className="row g-5 align-items-start">
-                    
-                    {/* Left Column: Image Gallery */}
                     <div className="col-12 col-lg-5">
-                        <ProductGallery />
+                        <ProductGallery images={product.images} />
                     </div>
-
-                    {/* Right Column: Product Details */}
                     <div className="col-12 col-lg-7">
-                        <ProductInfo productId={id} />
+                        <ProductInfo product={product} />
                     </div>
-                    
                 </div>
             </div>
         </div>

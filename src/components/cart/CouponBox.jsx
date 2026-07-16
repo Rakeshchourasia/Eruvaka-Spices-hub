@@ -6,7 +6,9 @@ const CouponBox = ({ onApplyCoupon }) => {
   const handleApply = () => {
     if (!coupon.trim()) return;
 
-    onApplyCoupon(coupon);
+    if (onApplyCoupon) {
+      onApplyCoupon(coupon);
+    }
     setCoupon("");
   };
 

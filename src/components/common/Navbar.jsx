@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Search,
   Phone,
@@ -7,11 +7,23 @@ import {
   LogIn,
   Menu,
   X,
+  User,
+  LogOut
 } from 'lucide-react';
 import eduLogo from '../../assets/edulogo.png';
+import { useCart } from '../../hooks/useCart';
+import { useAuth } from '../../hooks/useAuth';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { itemCount } = useCart();
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <header
@@ -28,7 +40,6 @@ const Navbar = () => {
         style={{ maxWidth: '1440px' }}
       >
         <div className="d-flex align-items-center justify-content-between gap-4">
-          {/* Logo */}
           <div className="flex-shrink-0 d-flex align-items-center">
             <img
               src={eduLogo}
@@ -44,9 +55,7 @@ const Navbar = () => {
             />
           </div>
 
-          {/* Desktop */}
           <div className="d-none d-md-flex flex-column flex-grow-1">
-            {/* Top Row */}
             <div
               className="d-flex align-items-center w-100 pb-3"
               style={{ borderBottom: '1px solid #f3f4f6' }}
@@ -138,75 +147,25 @@ const Navbar = () => {
               </div>
             </div>
 
-            {/* Bottom Row */}
             <div className="d-flex align-items-center w-100 pt-3">
               <div style={{ flex: 1 }}></div>
 
               <div className="d-flex justify-content-center" style={{ flex: 2 }}>
                 <nav className="d-flex align-items-center justify-content-center gap-4">
-                  <NavLink
-                    to="/"
-                    className={({ isActive }) =>
-                      `nav-link-eruvaka text-decoration-none fw-medium text-dark ${
-                        isActive ? 'active-link' : ''
-                      }`
-                    }
-                  >
-                    Home
-                  </NavLink>
-
-                  <NavLink
-                    to="/about"
-                    className={({ isActive }) =>
-                      `nav-link-eruvaka text-decoration-none fw-medium text-dark ${
-                        isActive ? 'active-link' : ''
-                      }`
-                    }
-                  >
-                    About
-                  </NavLink>
-
-                  <NavLink
-                    to="/products"
-                    className={({ isActive }) =>
-                      `nav-link-eruvaka text-decoration-none fw-medium text-dark ${
-                        isActive ? 'active-link' : ''
-                      }`
-                    }
-                  >
-                    Products
-                  </NavLink>
-
-                  <NavLink
-                    to="/my-orders"
-                    className={({ isActive }) =>
-                      `nav-link-eruvaka text-decoration-none fw-medium text-dark ${
-                        isActive ? 'active-link' : ''
-                      }`
-                    }
-                  >
-                    My Orders
-                  </NavLink>
-
-                  <NavLink
-                    to="/contact"
-                    className={({ isActive }) =>
-                      `nav-link-eruvaka text-decoration-none fw-medium text-dark ${
-                        isActive ? 'active-link' : ''
-                      }`
-                    }
-                  >
-                    Contact Us
-                  </NavLink>
+                  <NavLink to="/" className={({ isActive }) => `nav-link-eruvaka text-decoration-none fw-medium text-dark ${isActive ? 'active-link' : ''}`}>Home</NavLink>
+                  <NavLink to="/about" className={({ isActive }) => `nav-link-eruvaka text-decoration-none fw-medium text-dark ${isActive ? 'active-link' : ''}`}>About</NavLink>
+                  <NavLink to="/products" className={({ isActive }) => `nav-link-eruvaka text-decoration-none fw-medium text-dark ${isActive ? 'active-link' : ''}`}>Products</NavLink>
+                  {isAuthenticated && (
+                    <NavLink to="/my-orders" className={({ isActive }) => `nav-link-eruvaka text-decoration-none fw-medium text-dark ${isActive ? 'active-link' : ''}`}>My Orders</NavLink>
+                  )}
+                  <NavLink to="/contact" className={({ isActive }) => `nav-link-eruvaka text-decoration-none fw-medium text-dark ${isActive ? 'active-link' : ''}`}>Contact Us</NavLink>
                 </nav>
               </div>
 
-              {/* Right Side */}
               <div
                 className="d-flex align-items-center justify-content-end gap-4"
                 style={{ flex: 1 }}
               >
-                {/* CART */}
                 <NavLink
                   to="/cart"
                   className="position-relative d-flex align-items-center text-decoration-none"
@@ -219,40 +178,52 @@ const Navbar = () => {
                       strokeWidth: 1.5,
                     }}
                   />
+                  {itemCount > 0 && (
+                    <span
+                      className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                      style={{ fontSize: '0.65rem' }}
+                    >
+                      {itemCount}
+                    </span>
+                  )}
+                </NavLink>
 
-                  <span
-                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                    style={{ fontSize: '0.65rem' }}
+                {isAuthenticated ? (
+                  <div className="d-flex align-items-center gap-3">
+                    <span className="fw-semibold text-dark nav-link-eruvaka d-flex align-items-center gap-2">
+                      <User size={18} /> {user?.userName || "Profile"}
+                    </span>
+                    <button 
+                      onClick={handleLogout}
+                      className="btn btn-link text-decoration-none p-0 d-flex align-items-center"
+                      style={{ color: '#C42026' }}
+                    >
+                      <LogOut size={18} className="me-1" /> Logout
+                    </button>
+                  </div>
+                ) : (
+                  <NavLink
+                    to="/login"
+                    className="d-flex align-items-center text-decoration-none"
                   >
-                    2
-                  </span>
-                </NavLink>
-
-                {/* Login */}
-                <NavLink
-                  to="/login"
-                  className="d-flex align-items-center text-decoration-none"
-                >
-                  <LogIn
-                    style={{
-                      height: '1.5rem',
-                      width: '1.5rem',
-                      color: '#4b5563',
-                      marginRight: '0.5rem',
-                    }}
-                  />
-
-                  <span className="fw-semibold text-dark nav-link-eruvaka">
-                    Login
-                  </span>
-                </NavLink>
+                    <LogIn
+                      style={{
+                        height: '1.5rem',
+                        width: '1.5rem',
+                        color: '#4b5563',
+                        marginRight: '0.5rem',
+                      }}
+                    />
+                    <span className="fw-semibold text-dark nav-link-eruvaka">
+                      Login
+                    </span>
+                  </NavLink>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Mobile */}
           <div className="d-flex d-md-none align-items-center gap-3">
-            {/* Mobile Cart */}
             <NavLink
               to="/cart"
               className="position-relative d-flex align-items-center text-decoration-none"
@@ -265,16 +236,16 @@ const Navbar = () => {
                   strokeWidth: 1.5,
                 }}
               />
-
-              <span
-                className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                style={{ fontSize: '0.65rem' }}
-              >
-                2
-              </span>
+              {itemCount > 0 && (
+                <span
+                  className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style={{ fontSize: '0.65rem' }}
+                >
+                  {itemCount}
+                </span>
+              )}
             </NavLink>
 
-            {/* Menu */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               style={{
@@ -294,7 +265,20 @@ const Navbar = () => {
 
         {isMobileMenuOpen && (
           <div className="mobile-menu pt-3">
-            {/* Mobile Menu Content */}
+            <nav className="d-flex flex-column gap-3">
+              <NavLink to="/" className="text-decoration-none text-dark fw-medium">Home</NavLink>
+              <NavLink to="/about" className="text-decoration-none text-dark fw-medium">About</NavLink>
+              <NavLink to="/products" className="text-decoration-none text-dark fw-medium">Products</NavLink>
+              {isAuthenticated && (
+                <NavLink to="/my-orders" className="text-decoration-none text-dark fw-medium">My Orders</NavLink>
+              )}
+              <NavLink to="/contact" className="text-decoration-none text-dark fw-medium">Contact Us</NavLink>
+              {isAuthenticated ? (
+                <button onClick={handleLogout} className="btn btn-outline-danger mt-2">Logout</button>
+              ) : (
+                <NavLink to="/login" className="btn btn-outline-success mt-2">Login</NavLink>
+              )}
+            </nav>
           </div>
         )}
       </div>

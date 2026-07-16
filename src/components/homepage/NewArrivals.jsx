@@ -1,20 +1,44 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Star, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Star, ArrowRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useProducts } from '../../hooks/useProducts';
+import { useCart } from '../../hooks/useCart';
+import { getImageUrl } from '../../utils/getImageUrl';
+import { toast } from 'react-hot-toast';
 
-import pickleJarImg from '../../assets/prod-chicken.png';
-import milletMixImg from '../../assets/prod-millet-mix.png';
 import spicePlatterImg from '../../assets/platter-aromatic-spices.png';
 
 const NewArrivals = () => {
-  const tabs = ['Amma Pickels', 'Spices', 'Sweets', 'Instant Mixes'];
-  const [activeTab, setActiveTab] = useState('Amma Pickels');
+  const { products, fetchProducts, fetchProductsByCategory } = useProducts();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
 
-  const products = [
-    { id: 1, category: 'Pickles', name: 'Chicken Pickle', price: '299.00', rating: 4, img: pickleJarImg,  ctaType: 'link' },
-    { id: 2, category: 'Pickles', name: 'Chicken Pickle', price: '299.00', rating: 4, img: milletMixImg,  ctaType: 'button' },
-    { id: 3, category: 'Pickles', name: 'Chicken Pickle', price: '299.00', rating: 4, img: pickleJarImg,  ctaType: 'button' },
-  ];
+  const tabs = ['All', 'Pickles', 'Spices', 'Sweets'];
+  const [activeTab, setActiveTab] = useState('All');
+
+  useEffect(() => {
+    if (products.length === 0) {
+      fetchProducts();
+    }
+  }, [fetchProducts, products.length]);
+
+  const handleTabClick = (tab) => {
+    setActiveTab(tab);
+    if (tab === 'All') {
+      fetchProducts();
+    } else {
+      fetchProductsByCategory(tab);
+    }
+  };
+
+  const handleAddToCart = (e, product) => {
+    e.stopPropagation();
+    addToCart(product, 1);
+    toast.success(`${product.name} added to cart`);
+  };
+
+  // Show latest 3 products (sorted by creation date, backend already sorts)
+  const latestProducts = products.slice(0, 3);
 
   return (
     <section
@@ -60,7 +84,7 @@ const NewArrivals = () => {
                     return (
                       <li
                         key={tab}
-                        onClick={() => setActiveTab(tab)}
+                        onClick={() => handleTabClick(tab)}
                         className={`nav-tab-item ${isActive ? 'active' : ''}`}
                       >
                         {tab}
@@ -73,48 +97,52 @@ const NewArrivals = () => {
 
               {/* 3-Column Product Cards */}
               <div className="row row-cols-3 g-3 g-md-4 mx-0">
-                {products.map((prod) => (
-                  <div key={prod.id} className="col px-2">
-                    <div style={{ background: '#fff', borderRadius: '1rem', border: '1px solid rgba(229,231,235,0.8)', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '340px' }}>
+                {latestProducts.length > 0 ? latestProducts.map((product) => {
+                  const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
+                  const imageSrc = product.images && product.images.length > 0
+                    ? getImageUrl(product.images[0])
+                    : 'https://via.placeholder.com/200';
 
-                      {/* Card Top: Pale Yellow Backdrop + Image */}
-                      <div style={{ position: 'relative', width: '100%', height: '10rem', background: '#FEEFCF', borderRadius: '0.75rem', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.75rem', marginBottom: '0.75rem' }}>
-                        <img src={prod.img} alt={prod.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', transition: 'transform 0.3s' }} />
-                        <button style={{ position: 'absolute', top: '0.625rem', right: '0.625rem', width: '1.75rem', height: '1.75rem', background: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d1d5db', border: 'none', cursor: 'pointer' }}
-                               onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
-                               onMouseLeave={e => e.currentTarget.style.color = '#d1d5db'}>
-                          <Heart size={15} strokeWidth={2.2} />
-                        </button>
-                      </div>
-
-                      {/* Card Bottom */}
-                      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
-                        <div>
-                          <span style={{ display: 'block', fontSize: '11px', fontWeight: 800, color: '#9ca3af', marginBottom: '2px' }}>{prod.category}</span>
-                          <h4 style={{ fontWeight: 800, color: '#111', fontSize: '0.875rem', margin: '0 0 4px' }}>{prod.name}</h4>
-                          <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 900, color: '#C42026', marginBottom: '8px' }}>Rs.{prod.price}</span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '8px' }}>
-                            {[...Array(4)].map((_, i) => (
-                              <Star key={i} size={14} style={{ fill: '#FFB800', color: '#FFB800' }} />
-                            ))}
-                          </div>
+                  return (
+                    <div key={product._id} className="col px-2">
+                      <div
+                        style={{ background: '#fff', borderRadius: '1rem', border: '1px solid rgba(229,231,235,0.8)', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '340px', cursor: 'pointer' }}
+                        onClick={() => navigate(`/products/${product._id}`)}
+                      >
+                        {/* Card Top */}
+                        <div style={{ position: 'relative', width: '100%', height: '10rem', background: '#FEEFCF', borderRadius: '0.75rem', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.75rem', marginBottom: '0.75rem' }}>
+                          <img src={imageSrc} alt={product.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                               onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/200'; }} />
+                          <button
+                            style={{ position: 'absolute', top: '0.625rem', right: '0.625rem', width: '1.75rem', height: '1.75rem', background: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d1d5db', border: 'none', cursor: 'pointer' }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Heart size={15} strokeWidth={2.2} />
+                          </button>
                         </div>
-                        <div style={{ paddingTop: '8px' }}>
-                          {prod.ctaType === 'link' ? (
-                            <Link to="/products"
-                               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 800, fontSize: '0.75rem', color: '#2D7A42', textDecoration: 'none', transition: 'transform 0.2s' }}
-                               onMouseEnter={e => e.currentTarget.style.color = '#166534'}
-                               onMouseLeave={e => e.currentTarget.style.color = '#2D7A42'}>
-                              Shop Now <ArrowRight size={14} strokeWidth={2.5} />
-                            </Link>
-                          ) : (
-                            <button className="add-cart-btn">Add to Cart</button>
-                          )}
+
+                        {/* Card Bottom */}
+                        <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-between' }}>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '11px', fontWeight: 800, color: '#9ca3af', marginBottom: '2px' }}>{product.category}</span>
+                            <h4 style={{ fontWeight: 800, color: '#111', fontSize: '0.875rem', margin: '0 0 4px' }}>{product.name}</h4>
+                            <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 900, color: '#C42026', marginBottom: '8px' }}>Rs.{displayPrice.toFixed(2)}</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '8px' }}>
+                              {[...Array(4)].map((_, i) => (
+                                <Star key={i} size={14} style={{ fill: '#FFB800', color: '#FFB800' }} />
+                              ))}
+                            </div>
+                          </div>
+                          <div style={{ paddingTop: '8px' }}>
+                            <button className="add-cart-btn" onClick={(e) => handleAddToCart(e, product)}>Add to Cart</button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                }) : (
+                  <div className="col-12 text-center py-4 text-muted">No products found</div>
+                )}
               </div>
             </div>
 
@@ -145,8 +173,8 @@ const NewArrivals = () => {
                 color: '#fff',
                 minHeight: '440px',
               }}
-              onMouseEnter={e => e.currentTarget.querySelector('.promo-platter').style.transform = 'rotate(12deg)'}
-              onMouseLeave={e => e.currentTarget.querySelector('.promo-platter').style.transform = 'rotate(0deg)'}
+              onMouseEnter={e => e.currentTarget.querySelector('.promo-platter') && (e.currentTarget.querySelector('.promo-platter').style.transform = 'rotate(12deg)')}
+              onMouseLeave={e => e.currentTarget.querySelector('.promo-platter') && (e.currentTarget.querySelector('.promo-platter').style.transform = 'rotate(0deg)')}
             >
               {/* Glow */}
               <div style={{ position: 'absolute', top: '33%', right: 0, width: '20rem', height: '20rem', background: '#FF3B00', filter: 'blur(70px)', opacity: 0.25, pointerEvents: 'none' }}></div>
@@ -162,6 +190,7 @@ const NewArrivals = () => {
                 <span style={{ color: '#FBBF24', fontSize: '1.25rem', fontWeight: 900, letterSpacing: '0.025em', marginBottom: '1.5rem' }}>Spices</span>
 
                 <button
+                  onClick={() => navigate('/products')}
                   style={{ background: '#A41C12', border: '1px solid #E75141', color: '#fff', fontWeight: 800, fontSize: '0.75rem', padding: '0.75rem 1.75rem', borderRadius: '9999px', boxShadow: '0 4px 6px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'background 0.2s' }}
                   onMouseEnter={e => e.currentTarget.style.background = '#86150D'}
                   onMouseLeave={e => e.currentTarget.style.background = '#A41C12'}

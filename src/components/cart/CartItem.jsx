@@ -1,124 +1,73 @@
 import React from "react";
 import { Trash2 } from "lucide-react";
 import QuantitySelector from "./QuantitySelector";
+import { useCart } from "../../hooks/useCart";
+import { getImageUrl } from "../../utils/getImageUrl";
 
-const CartItem = ({
-  item,
-  onIncrease,
-  onDecrease,
-  onDelete,
-}) => {
+const CartItem = ({ item }) => {
+  const { removeFromCart } = useCart();
+  const { product, quantity } = item;
+
+  // Use newPrice from backend, fallback to oldPrice
+  const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
+
+  const imageSrc = product.images && product.images.length > 0 
+    ? getImageUrl(product.images[0])
+    : 'https://via.placeholder.com/100';
+
   return (
-    <div
-      className="border rounded-4 p-3 mb-3"
-      style={{
-        background: "#fff",
-        borderColor: "#e9ecef",
-      }}
-    >
-      <div className="row align-items-center">
-
-        {/* Product Image */}
-
-        <div className="col-md-2 text-center">
-
-          <img
-            src={item.image}
-            alt={item.name}
-            className="img-fluid rounded-3"
-            style={{
-              width: 90,
-              height: 90,
-              objectFit: "contain",
-              background: "#eef9f0",
-              padding: 10,
-            }}
-          />
-
-        </div>
-
-        {/* Product Info */}
-
-        <div className="col-md-6">
-
-          <h6
-            className="fw-bold mb-2"
-            style={{
-              color: "#1f2937",
-            }}
+    <tr>
+      <td className="px-4 py-4">
+        <div className="d-flex align-items-center gap-3">
+          <div 
+            className="bg-light rounded p-2 d-flex align-items-center justify-content-center"
+            style={{ width: "80px", height: "80px" }}
           >
-            {item.name}
-          </h6>
-
-          <div
-            className="text-muted mb-1"
-            style={{
-              fontSize: 14,
-            }}
-          >
-            Category :
-            <span className="ms-1 fw-semibold">
-              {item.category}
-            </span>
-          </div>
-
-          <div
-            className="text-muted mb-3"
-            style={{
-              fontSize: 14,
-            }}
-          >
-            Weight :
-            <span className="ms-1 fw-semibold">
-              {item.weight}
-            </span>
-          </div>
-
-          <QuantitySelector
-            quantity={item.quantity}
-            increase={() => onIncrease(item.id)}
-            decrease={() => onDecrease(item.id)}
-          />
-
-        </div>
-
-        {/* Price */}
-
-        <div className="col-md-3 text-end">
-
-          <h5
-            className="fw-bold"
-            style={{
-              color: "#C42026",
-            }}
-          >
-            ₹{(item.price * item.quantity).toFixed(2)}
-          </h5>
-
-          <small className="text-muted">
-            ₹{item.price} each
-          </small>
-
-        </div>
-
-        {/* Delete */}
-
-        <div className="col-md-1 text-end">
-
-          <button
-            className="btn btn-light rounded-circle"
-            onClick={() => onDelete(item.id)}
-          >
-            <Trash2
-              size={18}
-              color="#dc3545"
+            <img 
+              src={imageSrc} 
+              alt={product.name}
+              className="img-fluid rounded"
+              style={{ maxHeight: "100%", objectFit: "contain" }}
+              onError={(e) => {
+                e.target.onerror = null; 
+                e.target.src = 'https://via.placeholder.com/100';
+              }}
             />
-          </button>
-
+          </div>
+          <div>
+            <h6 className="fw-bold mb-1 text-dark">{product.name}</h6>
+            <div className="text-muted small">
+              <span className="me-2 text-capitalize">{product.category}</span>
+              {product.grams && <span className="badge bg-secondary-subtle text-secondary fw-normal">{product.grams}g</span>}
+            </div>
+          </div>
         </div>
-
-      </div>
-    </div>
+      </td>
+      
+      <td className="py-4">
+        <span className="fw-semibold text-secondary">Rs.{displayPrice.toFixed(2)}</span>
+      </td>
+      
+      <td className="py-4">
+        <QuantitySelector productId={product._id} quantity={quantity} />
+      </td>
+      
+      <td className="py-4">
+        <span className="fw-bold" style={{ color: "#c1121f" }}>
+          Rs.{(displayPrice * quantity).toFixed(2)}
+        </span>
+      </td>
+      
+      <td className="px-4 py-4 text-end">
+        <button 
+          className="btn btn-sm btn-light text-danger rounded-circle p-2"
+          onClick={() => removeFromCart(product._id)}
+          title="Remove Item"
+        >
+          <Trash2 size={18} />
+        </button>
+      </td>
+    </tr>
   );
 };
 
