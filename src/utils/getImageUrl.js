@@ -1,12 +1,11 @@
-// Helper to safely format image URLs returned from backend
-export const getImageUrl = (imagePath) => {
-  if (!imagePath) return "https://placehold.co/150";
-  // If it's already a full HTTP URL, return as is
-  if (imagePath.startsWith("http")) return imagePath;
-  // If it's an uploads path, prepend the backend URL
-  if (imagePath.startsWith("/uploads")) {
-    return `http://localhost:5000${imagePath}`;
-  }
-  // If it's just a filename, assume it's in /uploads/
-  return `http://localhost:5000/uploads/${imagePath}`;
+export const getImageUrl = (path) => {
+  const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  if (!path) return "https://placehold.co/200";
+
+  // If already a full URL, return as-is
+  if (path.startsWith("http")) return path;
+
+  const url = `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
+  return url;
 };

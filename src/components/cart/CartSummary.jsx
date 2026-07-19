@@ -1,6 +1,5 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import CouponBox from "./CouponBox";
 import { useCart } from "../../hooks/useCart";
 
 const CartSummary = () => {
@@ -37,8 +36,6 @@ const CartSummary = () => {
             Rs.{total.toFixed(2)}
           </span>
         </div>
-        
-        <CouponBox />
         
         <button 
           className="btn w-100 py-3 mt-4 fw-bold text-white shadow-sm"
