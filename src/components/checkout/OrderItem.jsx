@@ -9,7 +9,7 @@ const OrderItem = ({ item }) => {
 
   const imageSrc = product.images && product.images.length > 0 
     ? getImageUrl(product.images[0])
-    : 'https://via.placeholder.com/80';
+    : 'https://placehold.co/80';
 
   return (
     <div className="d-flex align-items-center mb-3">
@@ -24,7 +24,7 @@ const OrderItem = ({ item }) => {
           style={{ maxHeight: "100%", objectFit: "contain" }}
           onError={(e) => {
             e.target.onerror = null; 
-            e.target.src = 'https://via.placeholder.com/80';
+            e.target.src = 'https://placehold.co/80';
           }}
         />
       </div>

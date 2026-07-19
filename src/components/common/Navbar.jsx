@@ -13,12 +13,25 @@ import {
 import eduLogo from '../../assets/edulogo.png';
 import { useCart } from '../../hooks/useCart';
 import { useAuth } from '../../hooks/useAuth';
+import { useProducts } from '../../hooks/useProducts';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { itemCount } = useCart();
   const { isAuthenticated, user, logout } = useAuth();
+  const { searchQuery, setSearchQuery } = useProducts();
   const navigate = useNavigate();
+
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (window.location.pathname !== '/products') {
+      navigate('/products');
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -66,7 +79,8 @@ const Navbar = () => {
                 className="d-flex justify-content-center px-4"
                 style={{ flex: 2 }}
               >
-                <div
+                <form
+                  onSubmit={handleSearchSubmit}
                   className="navbar-search-bar d-flex align-items-center w-100"
                   style={{
                     maxWidth: '600px',
@@ -88,9 +102,12 @@ const Navbar = () => {
                     placeholder="Search in Products"
                     className="w-100 border-0 bg-transparent py-2 px-1"
                     style={{ outline: 'none', boxShadow: 'none' }}
+                    value={searchQuery || ''}
+                    onChange={handleSearchChange}
                   />
 
                   <button
+                    type="submit"
                     className="navbar-search-btn text-white px-4 py-2 h-100 m-0"
                     style={{
                       background: '#2D7A42',
@@ -100,7 +117,7 @@ const Navbar = () => {
                   >
                     Search
                   </button>
-                </div>
+                </form>
               </div>
 
               <div

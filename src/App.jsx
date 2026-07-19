@@ -7,7 +7,7 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Products from './pages/Products';
 import Blogs from './pages/Blogs';
-import Contact from './pages/Contact';
+import ContactUs from './pages/ContactUs';
 import Register from './components/auth/Register';
 import Login from './components/auth/Login';
 import ProductDetails from './pages/ProductDetails';
@@ -18,6 +18,8 @@ import OrderSuccess from './pages/OrderSuccess';
 // Layouts
 import MainLayout from './layouts/MainLayout';
 import './index.css';
+
+import MyOrders from './pages/MyOrders';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -33,11 +35,16 @@ const AppRoutes = () => {
         <Route path="/about" element={<About />} />
         <Route path="/products" element={<Products />} />
         <Route path="/blogs" element={<Blogs />} />
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/contact" element={<ContactUs />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/my-orders" element={
+          <ProtectedRoute>
+            <MyOrders />
+          </ProtectedRoute>
+        } />
         
         {/* Protected Routes */}
         <Route path="/checkout" element={

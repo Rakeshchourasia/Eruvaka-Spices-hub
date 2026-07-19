@@ -17,7 +17,7 @@ const ProductCard = ({ product }) => {
 
   const imageSrc = product.images && product.images.length > 0 
     ? getImageUrl(product.images[0])
-    : 'https://via.placeholder.com/200';
+    : 'https://placehold.co/200';
 
   // Use newPrice from backend, fallback to oldPrice
   const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
@@ -37,7 +37,7 @@ const ProductCard = ({ product }) => {
             style={{ maxHeight: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }}
             onError={(e) => {
               e.target.onerror = null; 
-              e.target.src = 'https://via.placeholder.com/200';
+              e.target.src = 'https://placehold.co/200';
             }}
           />
           <div className="position-absolute bg-white px-2 py-1 shadow-sm rounded border d-flex align-items-center gap-1" style={{ bottom: '-12px', right: '12px', fontSize: '0.75rem', fontWeight: 'bold' }}>

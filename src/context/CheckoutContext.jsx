@@ -10,6 +10,8 @@ export const CheckoutProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [addresses, setAddresses] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
 
   const fetchAddresses = useCallback(async () => {
     setLoading(true);
@@ -20,6 +22,18 @@ export const CheckoutProvider = ({ children }) => {
       setError(err);
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  const fetchOrders = useCallback(async () => {
+    setLoadingOrders(true);
+    try {
+      const data = await checkoutService.getUserCheckouts();
+      setOrders(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingOrders(false);
     }
   }, []);
 
@@ -45,9 +59,12 @@ export const CheckoutProvider = ({ children }) => {
     loading,
     error,
     addresses,
+    orders,
+    loadingOrders,
     fetchAddresses,
+    fetchOrders,
     placeOrder
-  }), [selectedAddress, paymentMethod, loading, error, addresses, fetchAddresses, placeOrder]);
+  }), [selectedAddress, paymentMethod, loading, error, addresses, orders, loadingOrders, fetchAddresses, fetchOrders, placeOrder]);
 
   return (
     <CheckoutContext.Provider value={value}>

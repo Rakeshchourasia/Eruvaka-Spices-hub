@@ -101,7 +101,7 @@ const NewArrivals = () => {
                   const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
                   const imageSrc = product.images && product.images.length > 0
                     ? getImageUrl(product.images[0])
-                    : 'https://via.placeholder.com/200';
+                    : 'https://placehold.co/200';
 
                   return (
                     <div key={product._id} className="col px-2">
@@ -112,7 +112,7 @@ const NewArrivals = () => {
                         {/* Card Top */}
                         <div style={{ position: 'relative', width: '100%', height: '10rem', background: '#FEEFCF', borderRadius: '0.75rem', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.75rem', marginBottom: '0.75rem' }}>
                           <img src={imageSrc} alt={product.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
-                               onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/200'; }} />
+                               onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/200'; }} />
                           <button
                             style={{ position: 'absolute', top: '0.625rem', right: '0.625rem', width: '1.75rem', height: '1.75rem', background: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d1d5db', border: 'none', cursor: 'pointer' }}
                             onClick={(e) => e.stopPropagation()}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { getImageUrl } from '../../utils/getImageUrl';
 
 const ProductGallery = ({ images }) => {
-    const defaultImage = "https://via.placeholder.com/500";
+    const defaultImage = "https://placehold.co/500";
     const imageList = images && images.length > 0 
       ? images.map(img => getImageUrl(img)) 
       : [defaultImage];

@@ -7,6 +7,7 @@ export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -48,14 +49,27 @@ export const ProductProvider = ({ children }) => {
     }
   }, []);
 
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim()) return products;
+    const lowerQuery = searchQuery.toLowerCase();
+    return products.filter((product) =>
+      product.name?.toLowerCase().includes(lowerQuery) ||
+      product.description?.toLowerCase().includes(lowerQuery) ||
+      product.category?.toLowerCase().includes(lowerQuery)
+    );
+  }, [products, searchQuery]);
+
   const value = useMemo(() => ({
     products,
+    filteredProducts,
+    searchQuery,
+    setSearchQuery,
     loading,
     error,
     fetchProducts,
     getProductById,
     fetchProductsByCategory
-  }), [products, loading, error, fetchProducts, getProductById, fetchProductsByCategory]);
+  }), [products, filteredProducts, searchQuery, loading, error, fetchProducts, getProductById, fetchProductsByCategory]);
 
   return (
     <ProductContext.Provider value={value}>

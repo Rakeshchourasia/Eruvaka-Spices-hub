@@ -6,20 +6,22 @@ import ProductPagination from './ProductPagination';
 import EmptyProducts from './EmptyProducts';
 
 const AllProducts = () => {
-  const { products, loading, error, fetchProducts } = useProducts();
+  const { products, filteredProducts, loading, error, fetchProducts } = useProducts();
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8; 
 
   useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+    if (products.length === 0) {
+      fetchProducts();
+    }
+  }, [fetchProducts, products.length]);
 
-  const totalItems = products ? products.length : 0;
+  const totalItems = filteredProducts ? filteredProducts.length : 0;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentProducts = products ? products.slice(indexOfFirstItem, indexOfLastItem) : [];
+  const currentProducts = filteredProducts ? filteredProducts.slice(indexOfFirstItem, indexOfLastItem) : [];
 
   return (
     <div className="position-relative w-100 pb-5" style={{ backgroundColor: '#fcfcfc', overflow: 'hidden' }}>

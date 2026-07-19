@@ -85,7 +85,7 @@ const FeaturedProducts = () => {
             const displayPrice = product.newPrice ?? product.oldPrice ?? 0;
             const imageSrc = product.images && product.images.length > 0
               ? getImageUrl(product.images[0])
-              : 'https://via.placeholder.com/200';
+              : 'https://placehold.co/200';
 
             return (
               <div key={product._id} className="col">
@@ -96,7 +96,7 @@ const FeaturedProducts = () => {
                   {/* Image Wrapper */}
                   <div className="product-img-wrapper bg-mint">
                     <img src={imageSrc} alt={product.name} className="prod-img"
-                         onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/200'; }} />
+                         onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/200'; }} />
                     <button className="heart-btn" onClick={(e) => e.stopPropagation()}>
                       <Star size={14} fill="#FFB800" color="#FFB800" />
                     </button>

@@ -453,8 +453,8 @@ body { font-family: sans-serif; }
 /* --- Top Categories cards --- */
 .cat-card {
   flex-shrink: 0;
-  width: 190px;
-  height: 240px;
+  width: 210px;
+  height: 270px;
   border-radius: 18px;
   padding: 20px 18px 14px;
   display: flex;
@@ -632,7 +632,7 @@ body { font-family: sans-serif; }
   box-shadow: 0 1px 4px rgba(0,0,0,0.05);
   display: flex;
   flex-direction: column;
-  height: 360px;
+  height: 400px;
   cursor: pointer;
   transition: box-shadow 0.25s, transform 0.25s;
 }

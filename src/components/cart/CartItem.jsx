@@ -13,7 +13,7 @@ const CartItem = ({ item }) => {
 
   const imageSrc = product.images && product.images.length > 0 
     ? getImageUrl(product.images[0])
-    : 'https://via.placeholder.com/100';
+    : 'https://placehold.co/100';
 
   return (
     <tr>
@@ -30,7 +30,7 @@ const CartItem = ({ item }) => {
               style={{ maxHeight: "100%", objectFit: "contain" }}
               onError={(e) => {
                 e.target.onerror = null; 
-                e.target.src = 'https://via.placeholder.com/100';
+                e.target.src = 'https://placehold.co/100';
               }}
             />
           </div>
